@@ -12,14 +12,17 @@
 
 // http://stackoverflow.com/questions/1022957/getting-terminal-width-in-c
 int GetTerminalWidth(void) {
+#ifdef __SWITCH2__
+    return INT_MAX;
+#else
     if (isatty(STDOUT_FILENO)) {
         struct winsize w;
         ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-
         return w.ws_col;
     } else {
         return INT_MAX;
     }
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////

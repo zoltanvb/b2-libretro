@@ -33,7 +33,7 @@ extern "C" void __nop(void);
 #define SYSTEM_OSX 1
 #define SYSTEM_POSIX 1
 
-#elif defined __linux__
+#elif defined __linux__ || defined(__SWITCH2__)
 
 #define SYSTEM_LINUX 1
 #define SYSTEM_POSIX 1

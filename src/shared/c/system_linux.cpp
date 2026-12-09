@@ -6,7 +6,7 @@
 #include <strings.h>
 #include <inttypes.h>
 #include <stdlib.h>
-#if !defined(ANDROID)
+#if !defined(ANDROID) && !defined(__SWITCH2__)
 #include <execinfo.h>
 #include <uuid/uuid.h>
 #endif
@@ -15,15 +15,20 @@
 #include <sys/wait.h>
 #include <vector>
 #include <string>
+#if !defined(__SWITCH2__)
 #include <sys/prctl.h>
-
+#endif
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
 /* If true, use addr2line to get symbols from backtrace_symbols. (The
  * standard libc code doesn't try very hard, and gives poor
  * results.) */
+#if defined(__SWITCH2__)
+#define USE_ADDR2LINE 0
+#else
 #define USE_ADDR2LINE 1
+#endif
 #define DEBUG_ADDR2LINE 0
 
 //////////////////////////////////////////////////////////////////////////
@@ -214,7 +219,7 @@ char **GetBacktraceSymbols(void *const *addresses, int num_addresses) {
 
     if (num_addresses <= 0) {
         /* somebody else's problem... */
-#if !defined(ANDROID)
+#if !defined(ANDROID) && !defined(__SWITCH2__)
         return backtrace_symbols(addresses, num_addresses);
 #else
     return (char **)NULL;
@@ -346,7 +351,7 @@ done:
 
 #else
 
-#if !defined(ANDROID)
+#if !defined(ANDROID) && !defined(__SWITCH2__)
     return backtrace_symbols(addresses, num_addresses);
 #else
     return (char **)NULL;
@@ -409,9 +414,13 @@ size_t GetNumSetBits64(uint64_t value) {
 //////////////////////////////////////////////////////////////////////////
 
 void SetCurrentThreadNameInternal(const char *name) {
+#ifndef __SWITCH2__
     char tmp[16];
     strlcpy(tmp, name, 16);
     prctl(PR_SET_NAME, (unsigned long)name, 0, 0, 0);
+#else
+    (void)name;
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////

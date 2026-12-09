@@ -260,6 +260,20 @@ else ifeq ($(platform), libnx)
 	CFLAGS += -Ifrontend/switch -ftree-vectorize
 	STATIC_LINKING = 1
 
+# Nintendo Switch 2 (libounce)
+else ifeq ($(platform), libounce)
+	include $(DEVKITPRO)/libounce/switch2_rules
+	TARGET := $(TARGET_NAME)_libretro_$(platform).elf
+	TARGET_NRO := $(TARGET:.elf=.nro)
+	CFLAGS += $(CPPFLAGS) -D_GNU_SOURCE -DSYSTEM_HAVE_STRLCPY -ffast-math
+	CXXFLAGS += $(CPPFLAGS) -D_GNU_SOURCE -DSYSTEM_HAVE_STRLCPY -ffast-math
+	fpic := -fPIC
+	SHARED := -shared
+	LDFLAGS += -shared
+	LDFLAGS += -L$(PORTLIBS_PREFIX)/lib
+	LDFLAGS += -Wl,-soname,$(TARGET_NRO)
+	LD := aarch64-none-elf-g++
+
 # ARM
 else ifneq (,$(findstring armv,$(platform)))
 	TARGET := $(TARGET_NAME)_libretro.so
@@ -507,6 +521,10 @@ else
     LDFLAGS += -s
 endif
 
+ifeq ($(platform), libounce)
+    LDFLAGS := $(filter-out -s,$(LDFLAGS))
+endif
+
 DEFINES := -DB2_LIBRETRO_CORE -DBUILD_TYPE_Final -DBBCMICRO_TRACE $(PLATFORM_DEFINES)
 
 CFLAGS += $(DEFINES)
@@ -532,6 +550,10 @@ else
 	#@$(CC) -o $@ $(SHARED) $(OBJS) $(LDFLAGS) $(LIBS)
 endif
 
+ifeq ($(platform), libounce)
+all: $(TARGET:.elf=.nro)
+endif
+
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $(fpic) -c -o $@ $<
 	#$(CXX) -c -o $@ $< $(CXXFLAGS) $(INCDIRS)
@@ -542,7 +564,7 @@ endif
 	#@$(CC) -c -o $@ $< $(CFLAGS) $(INCDIRS)
 
 clean cleanRelease:
-	rm -f $(OBJECTS) $(TARGET)
+	rm -f $(OBJECTS) $(TARGET) $(TARGET_NRO)
 
 .PHONY: clean
 

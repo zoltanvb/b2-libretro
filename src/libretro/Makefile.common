@@ -64,7 +64,7 @@ SOURCES_CPP += \
 	$(CORE_DIR)/shared/c/system_posix.cpp \
 	$(CORE_DIR)/shared/c/path_posix.cpp \
 
-else ifneq (,$(findstring unix,$(platform)))
+else ifneq (,$(filter unix libounce,$(platform)))
 SOURCES_CPP += \
 	$(CORE_DIR)/shared/c/system_linux.cpp \
 
